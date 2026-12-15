@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CampusWheels × Cicylo Café · Take a bicycle apart</title>
+<meta name="description" content="A scroll-driven 3D exploded bicycle, lime-to-sunset, with the CampusWheels pitch.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--coffee:#3b2314;--lime:#b7e82a;--lemon:#ffe45c;--cream:#fff8d6;--sun:#ff7a35}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:auto}
+body{font-family:'DM Sans',system-ui,sans-serif;color:var(--coffee);background:#d9f94a;overflow-x:hidden}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;line-height:1.02}
+#sky{position:fixed;inset:0;z-index:-3}
+#sun{position:fixed;left:50%;width:46vmin;height:46vmin;border-radius:50%;z-index:-2;transform:translateX(-50%);filter:blur(2px);box-shadow:0 0 14vmin 6vmin rgba(255,255,255,.35)}
+.cloud{position:fixed;z-index:-1;width:150px;height:46px;background:#fffdf0;border-radius:46px;opacity:.85;animation:drift linear infinite}
+.cloud:before,.cloud:after{content:"";position:absolute;background:inherit;border-radius:50%}
+.cloud:before{width:70px;height:70px;left:22px;top:-34px}.cloud:after{width:52px;height:52px;left:78px;top:-22px}
+@keyframes drift{from{transform:translateX(-25vw)}to{transform:translateX(125vw)}}
+.soot{position:fixed;z-index:1;width:34px;height:34px;pointer-events:none;animation:bob 3.2s ease-in-out infinite;
+background:radial-gradient(circle at 34% 42%,#fff 0 3.5px,transparent 4px),radial-gradient(circle at 66% 42%,#fff 0 3.5px,transparent 4px),radial-gradient(circle,#2a1a12 58%,transparent 71%)}
+@keyframes bob{50%{transform:translateY(-14px) rotate(8deg)}}
+.deco{position:fixed;z-index:1;font-size:30px;pointer-events:none;animation:bob 4.4s ease-in-out infinite}
+/* loader */
+#loader{position:fixed;inset:0;z-index:99;background:var(--lemon);display:grid;place-items:center;cursor:pointer;transition:opacity .7s,visibility .7s}
+#loader.done{opacity:0;visibility:hidden}
+#loader p{position:absolute;top:30%;font-family:Fraunces,serif;font-size:clamp(22px,4vw,38px);font-weight:800;text-align:center;padding:0 20px}
+#loader small{display:block;font:500 14px 'DM Sans';opacity:.7;margin-top:8px}
+#loader .road{position:absolute;left:0;right:0;top:62%;border-top:4px dashed var(--coffee);opacity:.5}
+#loader svg{position:absolute;top:calc(62% - 66px);width:120px;animation:drive 2.7s cubic-bezier(.4,.1,.6,.9) forwards}
+@keyframes drive{from{left:-140px}to{left:100%}}
+.w{transform-box:fill-box;transform-origin:center}
+.auto .w{animation:spin .55s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* travelling cycle */
+#trip{position:fixed;left:0;right:0;bottom:0;height:52px;z-index:40;pointer-events:none}
+#trip:before{content:"";position:absolute;left:0;right:0;bottom:6px;border-top:3px dashed rgba(59,35,20,.45)}
+#trip svg{position:absolute;bottom:6px;left:0;width:84px;will-change:transform}
+/* sections */
+section{position:relative;padding:12vh 6vw}
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+#hero h1{font-size:clamp(46px,11vw,150px);font-weight:800;letter-spacing:-.03em}
+#hero h1 em{font-style:italic;font-weight:500}
+#hero p{font-size:clamp(17px,2.2vw,26px);max-width:30ch;margin-top:22px;font-weight:500}
+.hint{margin-top:34px;font-weight:700}
+#stage{height:100vh;position:relative;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.intro{position:absolute;top:7vh;left:0;right:0;text-align:center;font-family:Fraunces,serif;font-size:clamp(24px,4vw,48px);font-weight:800;padding:0 5vw}
+.intro small{display:block;font:500 16px 'DM Sans';margin-top:6px}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lines line{stroke:var(--coffee);stroke-width:2;stroke-dasharray:5 4}
+.co{position:absolute;width:min(250px,42vw);background:var(--cream);border:2.5px solid var(--coffee);border-radius:18px 18px 18px 4px;padding:12px 14px;opacity:0;box-shadow:5px 5px 0 var(--coffee)}
+.co h3{font-size:19px;margin-bottom:4px}.co p{font-size:14px;line-height:1.35}
+h2{font-size:clamp(34px,6vw,76px);font-weight:800;letter-spacing:-.02em;margin-bottom:32px;max-width:14ch}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
+.card{background:var(--cream);border:2.5px solid var(--coffee);border-radius:26px 26px 26px 6px;padding:26px;box-shadow:6px 6px 0 var(--coffee)}
+.card h3{font-size:30px;margin-bottom:8px}.card p{line-height:1.5}
+.big{font-family:Fraunces,serif;font-weight:800;font-size:clamp(60px,10vw,130px);line-height:1}
+.stat span{display:block;font-weight:700;margin-top:4px}
+.bars{max-width:760px;display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:150px 1fr 56px;gap:12px;align-items:center;font-weight:500}
+.bar i{display:block;height:22px;border-radius:12px;background:var(--coffee);width:0;transition:width 1.3s cubic-bezier(.2,.8,.2,1)}
+.in .bar i,.bar.in i{width:var(--w)}
+.rv{opacity:0;transform:translateY(34px);transition:.9s}.rv.in{opacity:1;transform:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.btn{display:inline-block;margin-top:24px;padding:16px 26px;border:2.5px solid var(--coffee);background:var(--coffee);color:var(--lemon);font:700 17px 'DM Sans';border-radius:40px;cursor:pointer}
+footer{padding:12vh 6vw 110px;font-weight:500}
+/* pitch lamp */
+#lamp{position:fixed;right:18px;bottom:70px;z-index:60;display:flex;align-items:center;gap:10px;background:none;border:0;cursor:pointer;color:var(--coffee);font:700 13px/1.25 'DM Sans';text-align:right}
+#lamp b{display:block;background:var(--cream);border:2px solid var(--coffee);border-radius:14px 14px 4px 14px;padding:7px 10px;max-width:150px;box-shadow:3px 3px 0 var(--coffee)}
+#lamp svg{width:46px;transform-origin:50% 0;animation:wob 1.7s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+#lamp .glow{animation:glow 1.7s ease-in-out infinite}@keyframes glow{50%{opacity:.35}}
+#modal{position:fixed;inset:0;z-index:100;background:rgba(59,35,20,.7);display:none;place-items:center;padding:3vh 3vw}
+#modal.open{display:grid}
+#modal div{width:min(1100px,100%);height:92vh;background:var(--cream);border:3px solid var(--coffee);border-radius:20px;display:flex;flex-direction:column;overflow:hidden}
+#modal header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-weight:700;gap:10px}
+#modal header a,#modal header button{color:var(--coffee);font:700 15px 'DM Sans';background:var(--lemon);border:2px solid var(--coffee);border-radius:20px;padding:6px 14px;cursor:pointer;text-decoration:none}
+#modal iframe{flex:1;border:0;width:100%}
+@media(max-width:640px){.bar{grid-template-columns:96px 1fr 44px;font-size:14px}#lamp b{display:none}.co{padding:9px 11px}.co p{font-size:12.5px}.co h3{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.cloud,.soot,.deco,#lamp svg{animation:none}}
+a:focus-visible,button:focus-visible{outline:3px solid var(--coffee);outline-offset:3px}
+</style>
+</head>
+<body>
+<div id="sky"></div><div id="sun"></div>
+<div class="cloud" style="top:12%;animation-duration:90s"></div>
+<div class="cloud" style="top:36%;animation-duration:140s;animation-delay:-60s;transform:scale(1.4)"></div>
+<div class="cloud" style="top:62%;animation-duration:110s;animation-delay:-30s;transform:scale(.8)"></div>
+<div id="fx"></div>
+
+<div id="loader" class="auto" title="Click to skip">
+  <p>Brewing your ride…<small>a cycle is on its way (click to wave it through)</small></p>
+  <div class="road"></div><span id="ld"></span>
+</div>
+
+<main>
+<section id="hero">
+  <h1>Campus<em>Wheels</em><br>×&nbsp;Cicylo Café</h1>
+  <p>Lime, lemon cake, cold brew and two wheels. Let’s take a bicycle apart.</p>
+  <div class="hint">Scroll. The cycle at the bottom rides with you ↓</div>
+</section>
+
+<div id="stage">
+  <div class="intro">Unbolt it<small>Scroll down to explode. Scroll up to put it back together.</small></div>
+  <canvas id="gl"></canvas><svg id="lines"></svg>
+  <div id="cos"></div>
+</div>
+
+<section>
+  <h2 class="rv">Unlock. Ride. Return.</h2>
+  <div class="row">
+    <div class="card rv"><h3>Unlock</h3><p>Scan the QR on any docked bicycle in the CampusWheels app.</p></div>
+    <div class="card rv"><h3>Ride</h3><p>Hostel to class to library to the café. Short hops, no walking marathon.</p></div>
+    <div class="card rv"><h3>Return</h3><p>Dock at any designated zone. Ride closed, payment settled.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="rv">The 90-day pilot</h2>
+  <div class="row">
+    <div class="stat rv"><div class="big">50+</div><span>vehicles deployed</span></div>
+    <div class="stat rv"><div class="big">500+</div><span>registered users</span></div>
+    <div class="stat rv"><div class="big">100</div><span>rides every day</span></div>
+  </div>
+</section>
+
+<section>
+  <h2 class="rv">₹10,00,000, every rupee placed</h2>
+  <div class="bars rv" id="bars"></div>
+</section>
+
+<section>
+  <h2 class="rv">The battery crisis</h2>
+  <div class="two">
+    <div class="card rv"><div class="big">+35%</div><p>Component and vehicle costs rise mid-pilot.</p></div>
+    <div class="card rv"><div class="big">−40%</div><p>Of planned docking zones are withdrawn by the university.</p></div>
+  </div>
+  <p class="rv" style="margin-top:28px;max-width:46ch;font-size:19px;line-height:1.5">The answer: bicycles only, e-bikes paused, ₹1.3L moved into the cost gap and live availability tech. More turnover per bicycle, not more bicycles. The 50-vehicle floor, the safety budget and the ₹1L reserve stay untouched.</p>
+</section>
+
+<section>
+  <h2 class="rv">One campus proves it. Many scale it.</h2>
+  <p class="rv" style="max-width:44ch;font-size:19px;line-height:1.5">The same playbook (bicycle-heavy fleet, docking-zone optimisation, campus partnership) replicates city to city, funded by subscriptions and per-ride revenue.</p>
+  <button class="btn rv" data-pitch>Read the investment pitch</button>
+</section>
+<footer>Made with lime, lemon cake and cold brew. Sunset’s nearly here ☀️</footer>
+</main>
+
+<div id="trip"></div>
+
+<button id="lamp" data-pitch aria-label="Open the investment pitch">
+  <b>Investment opportunity: read the pitch here</b>
+  <svg viewBox="0 0 50 70"><rect x="21" y="0" width="8" height="14" rx="3" fill="#3b2314"/><path d="M10 22a15 15 0 0 1 30 0v6H10z" fill="#3b2314"/><ellipse class="glow" cx="25" cy="48" rx="22" ry="18" fill="#fff7a0" opacity=".9"/><circle cx="25" cy="38" r="14" fill="#ffe45c" stroke="#3b2314" stroke-width="3"/><circle cx="25" cy="38" r="6" fill="#fff"/></svg>
+</button>
+
+<div id="modal" role="dialog" aria-label="Investment pitch">
+  <div><header><span>CampusWheels pitch</span><span><a href="CampusWheels_Pitch.pdf" target="_blank" rel="noopener">Open in new tab</a> <button id="close">Close</button></span></header>
+  <iframe title="CampusWheels pitch PDF" data-src="CampusWheels_Pitch.pdf"></iframe></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- cute bike svg (loader + scroll rider) ---------- */
+const bikeSVG=()=>`<svg viewBox="0 0 90 52"><g class="w"><circle cx="18" cy="36" r="13" fill="none" stroke="#3b2314" stroke-width="3"/><path d="M18 24v24M6 36h24M9.5 27l17 18M26.5 27l-17 18" stroke="#3b2314" stroke-width="1"/></g><g class="w"><circle cx="72" cy="36" r="13" fill="none" stroke="#3b2314" stroke-width="3"/><path d="M72 24v24M60 36h24M63.5 27l17 18M80.5 27l-17 18" stroke="#3b2314" stroke-width="1"/></g><path d="M18 36l14-16h26l14 16M32 20l10 16h-0l-24 0M42 36l16-16" fill="none" stroke="#7fb800" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 17h10M58 20l-2-10h8" stroke="#3b2314" stroke-width="3" stroke-linecap="round" fill="none"/><circle cx="34" cy="8" r="9" fill="#2a1a12"/><circle cx="31" cy="7" r="2.6" fill="#fff"/><circle cx="38" cy="7" r="2.6" fill="#fff"/><circle cx="31.5" cy="7.4" r="1" fill="#000"/><circle cx="38.5" cy="7.4" r="1" fill="#000"/></svg>`;
+$('#ld').outerHTML=bikeSVG();
+$('#trip').innerHTML=bikeSVG();
+const tripSvg=$('#trip svg'),tripW=[...tripSvg.querySelectorAll('.w')];
+
+/* ---------- decorations: soot sprites + snacks ---------- */
+const fx=$('#fx');
+for(let i=0;i<8;i++){const d=document.createElement('div');d.className='soot';d.style.cssText=`left:${Math.random()*92}%;top:${10+Math.random()*70}%;animation-delay:-${Math.random()*3}s;transform:scale(${.6+Math.random()*.9})`;fx.appendChild(d)}
+['🍋','☕','🍰','🌿','🍋','🍃'].forEach((e,i)=>{const d=document.createElement('div');d.className='deco';d.textContent=e;d.style.cssText=`left:${8+i*16+Math.random()*6}%;top:${14+(i%3)*28}%;animation-delay:-${i}s;opacity:.85`;fx.appendChild(d)});
+
+/* ---------- budget bars ---------- */
+[['Vehicles',3.2],['Technology',1.2],['Docking zones',.8],['Maintenance & safety',.9],['Operations',1],['Partnerships',.4],['Marketing',1],['Reserve',1],['Contingency',.5]].forEach(([n,v])=>{$('#bars').insertAdjacentHTML('beforeend',`<div class="bar"><span>${n}</span><i style="--w:${v/3.2*100}%"></i><b>₹${v}L</b></div>`)});
+
+/* ---------- smooth scroll ---------- */
+const lenis=new Lenis({duration:1.15,smoothTouch:false});
+lenis.on('scroll',ScrollTrigger.update);
+gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
+
+/* ---------- sunset sky: lime → yellow → amber → sunset orange ---------- */
+const TOP=['#d4f53a','#f2f23a','#ffdb2e','#ffb02e','#ff8a3d'],BOT=['#f0ff9e','#fff48a','#ffe06a','#ff9e4a','#ff6a3a'],SUN=['#fffbc0','#fff27a','#ffd23a','#ff9a2e','#ff5a1f'];
+const sky=$('#sky'),sun=$('#sun');
+const setSky=p=>{sky.style.background=`linear-gradient(${gsap.utils.interpolate(TOP,p)},${gsap.utils.interpolate(BOT,p)})`;sun.style.top=(6+p*66)+'vh';sun.style.background=`radial-gradient(circle,${gsap.utils.interpolate(SUN,p)} 40%,transparent 72%)`};
+setSky(0);
+ScrollTrigger.create({trigger:document.body,start:0,end:'max',onUpdate:s=>{
+  setSky(s.progress);
+  const x=s.progress*(innerWidth-90);tripSvg.style.transform=`translateX(${x}px)`;
+  const deg=scrollY*.6;tripW.forEach(w=>w.style.transform=`rotate(${deg}deg)`);
+}});
+gsap.utils.toArray('.soot,.deco').forEach((el,i)=>gsap.to(el,{y:()=>(i%2?-1:1)*innerHeight*.5,scrollTrigger:{trigger:document.body,start:0,end:'max',scrub:1.5}}));
+
+/* ---------- reveals ---------- */
+ScrollTrigger.batch('.rv',{start:'top 88%',onEnter:els=>els.forEach((e,i)=>setTimeout(()=>{e.classList.add('in')},i*120))});
+ScrollTrigger.create({trigger:'#bars',start:'top 85%',onEnter:()=>document.querySelectorAll('.bar').forEach(b=>b.classList.add('in'))});
+
+/* ---------- THREE: procedural exploded bicycle ---------- */
+const canvas=$('#gl');
+const R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=THREE.sRGBEncoding;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.15;
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.1,60);
+// studio environment (soft boxes) → PBR reflections
+const env=new THREE.Scene();env.background=new THREE.Color(0xfff0a8);
+[[0,6,0,8,.2,8,4],[6,1,4,.2,5,5,3],[-6,2,-4,.2,5,5,2.4],[0,-3,5,8,.2,3,1.2]].forEach(([x,y,z,w,h,d,k])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(k,k,k*.9)}));m.position.set(x,y,z);env.add(m)});
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(env,.04).texture;
+const key=new THREE.DirectionalLight(0xfff2c0,1.1);key.position.set(3,5,4);scene.add(key,new THREE.HemisphereLight(0xfffbe0,0xc9a14a,.6));
+
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const M=(c,m,r,e)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,emissive:e||0,emissiveIntensity:e?1.4:0});
+const mat={frame:M(0xa8e11e,.45,.32),rim:M(0xffd60a,.85,.22),tire:M(0x2b1a10,0,.85),chrome:M(0xe6e6e6,1,.18),basket:M(0xc47a2c,.2,.6),saddle:M(0x5a3420,0,.6),lamp:M(0xffe45c,0,.3,0xffd200),cup:M(0xfff8d6,0,.5),dark:M(0x4a4a4a,.9,.35)};
+const tube=(a,b,r,m)=>{const v=b.clone().sub(a),L=v.length(),me=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,14),m);me.position.copy(a).add(b).multiplyScalar(.5);me.quaternion.setFromUnitVectors(V(0,1,0),v.normalize());return me};
+const wheel=()=>{const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.TorusGeometry(.55,.065,16,56),mat.tire),new THREE.Mesh(new THREE.TorusGeometry(.49,.02,8,56),mat.rim));
+ const hub=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.14,16),mat.chrome);hub.rotation.x=Math.PI/2;g.add(hub);
+ for(let i=0;i<18;i++){const a=i/18*Math.PI*2;g.add(tube(V(0,0,i%2?.02:-.02),V(Math.cos(a)*.49,Math.sin(a)*.49,0),.005,mat.chrome))}return g};
+
+const root=new THREE.Group();scene.add(root);
+const parts=[];
+const add=(g,dir,t,dist,pos)=>{if(pos)g.position.copy(pos);g.userData={base:g.position.clone(),dir:dir.normalize(),dist,s:{e:0}};root.add(g);parts.push(g);g.userData.t=t;return g};
+const P={bb:V(-.1,-.2,0),rear:V(-.9,0,0),front:V(.9,0,0),head:V(.55,.66,0),seat:V(-.4,.6,0)};
+
+// rear wheel, front wheel (outer layer peels first)
+const rearW=add(wheel(),V(-1,.1,-1),0,1.5,P.rear);
+const frontW=add(wheel(),V(1,.1,1),.04,1.5,P.front);
+// frame
+const frame=new THREE.Group();[[P.head,P.seat],[P.head,P.bb],[P.seat,P.bb],[P.bb,P.rear],[P.seat,P.rear]].forEach(([a,b])=>frame.add(tube(a,b,.032,mat.frame)));
+frame.add(tube(P.head,V(.55,.8,0),.04,mat.chrome));add(frame,V(0,1,0),.2,.55);
+// fork
+const fork=new THREE.Group();fork.add(tube(V(.55,.7,0),V(.9,0,.07),.022,mat.chrome),tube(V(.55,.7,0),V(.9,0,-.07),.022,mat.chrome));add(fork,V(.7,.4,.8),.1,1.2);
+// handlebar
+const bar=new THREE.Group();bar.add(tube(V(.55,.88,-.38),V(.55,.88,.38),.02,mat.chrome),tube(V(.55,.8,0),V(.55,.88,0),.025,mat.chrome));
+[-.38,.38].forEach(z=>{const gr=tube(V(.55,.88,z),V(.55,.88,z*1.2),.03,mat.saddle);bar.add(gr)});add(bar,V(.4,1,0),.3,1.15);
+// saddle
+const sad=new THREE.Group();const sd=new THREE.Mesh(new THREE.SphereGeometry(.12,20,14),mat.saddle);sd.scale.set(1.7,.5,1);sd.position.set(-.45,.8,0);sad.add(sd,tube(V(-.4,.6,0),V(-.43,.76,0),.018,mat.chrome));add(sad,V(-.5,1,0),.35,1.3);
+// crankset (chainring + arms + pedals)
+const crank=new THREE.Group();const ring=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.015,28),mat.chrome);ring.rotation.x=Math.PI/2;ring.position.z=.08;
+crank.add(ring,tube(V(0,.18,.1),V(0,-.18,.1),.014,mat.dark),tube(V(0,.18,-.1),V(0,-.18,-.1),.014,mat.dark),new THREE.Mesh(new THREE.BoxGeometry(.14,.025,.07),mat.dark).translateY(.18).translateZ(.14),new THREE.Mesh(new THREE.BoxGeometry(.14,.025,.07),mat.dark).translateY(-.18).translateZ(-.14));
+add(crank,V(0,-.8,.35),.25,1.0,P.bb);
+// chain + rear cog
+const chain=new THREE.Group();chain.add(tube(V(-.1,-.03,.08),V(-.9,.07,.08),.01,mat.dark),tube(V(-.1,-.37,.08),V(-.9,-.07,.08),.01,mat.dark));const cog=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.02,18),mat.chrome);cog.rotation.x=Math.PI/2;cog.position.set(-.9,0,.08);chain.add(cog);add(chain,V(-.3,-.9,-.7),.15,1.15);
+// basket with coffee cup + lemon
+const bask=new THREE.Group();const bx=new THREE.Mesh(new THREE.BoxGeometry(.3,.22,.4),new THREE.MeshStandardMaterial({color:0xc47a2c,roughness:.6,wireframe:true}));bx.position.set(.82,.82,0);
+const cup=new THREE.Mesh(new THREE.CylinderGeometry(.06,.045,.12,16),mat.cup);cup.position.set(.82,.78,.08);const lem=new THREE.Mesh(new THREE.SphereGeometry(.07,16,12),M(0xffe92e,0,.5));lem.scale.x=1.3;lem.position.set(.84,.76,-.1);
+bask.add(bx,cup,lem);add(bask,V(1,.9,-.3),.38,1.4);
+// lamp
+const lamp=new THREE.Group();const lb=new THREE.Mesh(new THREE.SphereGeometry(.07,20,16),mat.lamp);lb.position.set(.7,.8,.0);lamp.add(lb,tube(V(.55,.8,0),V(.67,.8,0),.01,mat.dark));add(lamp,V(1,.6,-.9),.42,1.5);
+
+// callouts (target part, anchor on screen)
+const CO=[[frame,'Frame','Lime steel tubes: a bicycle-heavy fleet keeps all 50 vehicles inside budget.',{l:'5%',t:'20%'}],
+[frontW,'Wheels','Puncture-resistant tyres built for 90 days of daily campus rides.',{r:'5%',t:'26%'}],
+[crank,'Drivetrain','Simple chain drive. Easy repairs, low downtime, ₹90K safety and upkeep.',{l:'5%',b:'18%'}],
+[lamp,'QR lock + GPS','Instant unlock and live availability, so bicycles never sit idle.',{r:'5%',b:'16%'}]];
+const cos=$('#cos'),lines=$('#lines');
+CO.forEach(([,h,p,pos],i)=>{const d=document.createElement('div');d.className='co';d.innerHTML=`<h3>${h}</h3><p>${p}</p>`;Object.entries({l:'left',r:'right',t:'top',b:'bottom'}).forEach(([k,n])=>{if(pos[k])d.style[n]=pos[k]});cos.appendChild(d);pos.el=d;pos.ln=document.createElementNS('http://www.w3.org/2000/svg','line');lines.appendChild(pos.ln)});
+
+function size(){const w=canvas.clientWidth,h=canvas.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.position.set(0,.5,THREE.MathUtils.clamp(6.4/Math.min(1,cam.aspect*.85),6.4,12.5));cam.lookAt(0,.1,0);cam.updateProjectionMatrix()}
+addEventListener('resize',()=>{size();ScrollTrigger.refresh()});size();
+
+// scroll timeline: pinned stage, 300% extra runway, scrub 1
+const tl=gsap.timeline({scrollTrigger:{trigger:'#stage',start:'top top',end:'+=300%',pin:true,scrub:1,anticipatePin:1,invalidateOnRefresh:true}});
+parts.forEach(g=>tl.to(g.userData.s,{e:1,duration:.3,ease:'power2.inOut'},g.userData.t));   // staggered 0 → 70%
+tl.to(root.rotation,{y:.55,x:.24,duration:1,ease:'none'},0);                                   // rotational parallax
+tl.to('.intro',{opacity:0,y:-30,duration:.12,ease:'none'},.02);
+root.rotation.set(.08,-.7,0);
+
+const tmp=V(0,0,0),box=new THREE.Box3();
+const sstep=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+gsap.ticker.add(()=>{
+  const p=tl.progress();
+  parts.forEach(g=>{const u=g.userData;g.position.copy(u.base).addScaledVector(u.dir,u.dist*u.s.e)});
+  rearW.rotation.z=frontW.rotation.z=-p*9;crank.rotation.z=-p*12;
+  lb.material.emissiveIntensity=1.2+Math.sin(performance.now()/300)*.4;
+  R.render(scene,cam);
+  // hold 70% → 85%: fade callouts + leader lines
+  const vis=sstep(.7,.85,p),W=canvas.clientWidth,H=canvas.clientHeight,sr=$('#stage').getBoundingClientRect();
+  CO.forEach(([g,,,o])=>{
+    o.el.style.opacity=vis;o.ln.style.opacity=vis;if(vis<=0)return;
+    box.setFromObject(g).getCenter(tmp);tmp.project(cam);
+    const px=(tmp.x*.5+.5)*W,py=(-tmp.y*.5+.5)*H,r=o.el.getBoundingClientRect();
+    const ax=px>r.left+r.width/2-sr.left?r.right-sr.left:r.left-sr.left,ay=r.top-sr.top+r.height/2;
+    o.ln.setAttribute('x1',ax);o.ln.setAttribute('y1',ay);o.ln.setAttribute('x2',px);o.ln.setAttribute('y2',py);
+  });
+});
+
+/* ---------- pitch modal ---------- */
+const modal=$('#modal'),fr=modal.querySelector('iframe');
+document.querySelectorAll('[data-pitch]').forEach(b=>b.onclick=()=>{if(!fr.src)fr.src=fr.dataset.src;modal.classList.add('open');lenis.stop()});
+const shut=()=>{modal.classList.remove('open');lenis.start()};
+$('#close').onclick=shut;modal.onclick=e=>{if(e.target===modal)shut()};addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+
+/* ---------- loader: a cycle drives past ---------- */
+const ld=$('#loader');let loaded=false,timed=false;
+const finish=()=>{if(loaded&&timed){ld.classList.add('done');ScrollTrigger.refresh()}};
+addEventListener('load',()=>{loaded=true;finish()});setTimeout(()=>{timed=true;finish()},reduce?300:2900);
+ld.onclick=()=>{loaded=timed=true;finish()};
+</script>
+</body>
+</html>
